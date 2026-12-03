@@ -48,6 +48,14 @@ body.shape-pill .ps-q i{border-radius:50%}
 .ps-tiles{display:none;gap:12px;flex-wrap:wrap;justify-content:center}
 .ps-tile{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;width:190px;padding:16px;border-radius:var(--rb);background:var(--card);border:1px solid var(--line)}.ps-tile b{font-size:15px}.ps-tile span{color:var(--mut);font-size:12.5px}.ps-tile:hover{border-color:var(--acc)}
 .ps-foot{position:relative;z-index:2;text-align:center;color:var(--mut);font-size:12px;padding:10px 0 calc(14px + env(safe-area-inset-bottom))}
+/* the clone's own search bar, on top while a website is open */
+.ps-mini{display:none;align-items:center;gap:4px;flex:1;max-width:560px;margin:0 auto;padding:3px 4px 3px 3px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+.ps-mini:focus-within{border-color:var(--acc)}
+.ps-mini input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font:inherit;font-size:14px;padding:6px 6px}
+.ps-rl{width:28px;height:28px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;color:var(--mut)}.ps-rl:hover{color:var(--fg);background:var(--card)}
+body.in-browser .ps-mini{display:flex}body.in-browser .ps-nav nav{margin-left:0}
+body.layout-side.in-browser .ps-mini{flex:none;margin:10px 0 0}
+body.layout-terminal .ps-mini{border-color:var(--acc)}
 /* app view */
 .ps-view{position:relative;z-index:2;flex:1;min-height:0;display:none}
 .ps-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg2)}
@@ -85,6 +93,7 @@ body.layout-card .ps-hero{position:relative}body.layout-card .ps-tiles{display:f
 body.layout-center .ps-tiles{display:none}
 /* small screens */
 @media (max-width:760px){
+  body.in-browser .ps-brand b{display:none}body.in-browser .ps-nav{flex-wrap:wrap}body.in-browser .ps-mini{order:5;flex-basis:100%;max-width:none}
   .ps-nav{gap:10px;padding-left:14px;padding-right:14px}.ps-st em{display:none}.ps-l{padding:7px 10px}
   body.layout-side #ps{flex-direction:column}body.layout-side .ps-nav{flex-direction:row;width:auto;border-right:0;padding:calc(12px + env(safe-area-inset-top)) 14px 10px}body.layout-side .ps-nav nav{flex-direction:row;margin:0 0 0 auto}body.layout-side .ps-st{margin-top:0}
   body.layout-split .ps-hero{display:flex;text-align:center}body.layout-split .ps-links{justify-content:center}

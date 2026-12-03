@@ -5,7 +5,7 @@
   var C = window.HERB_CLONE || {}, L = C.look || {}, S = window.HerbSettings, $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var APPS = [
-    { id: 'browser', title: L.words ? L.words.browse : 'Browse', src: '/apps/browser.html' },
+    { id: 'browser', title: L.words ? L.words.browse : 'Browse', src: '/apps/browser.html?bare=1' },   // just the website: no Herb tabs or toolbar
     { id: 'games', title: L.words ? L.words.games : 'Games', src: '/apps/launcher.html?type=games' },
     { id: 'movies', title: L.words ? L.words.movies : 'Movies', src: '/apps/movies.html' },
     { id: 'settings', title: L.words ? L.words.settings : 'Settings', src: '/apps/settings.html' },
@@ -27,7 +27,8 @@
   var mark = C.mark || '';
   $('ps').innerHTML =
     '<div class="ps-bg"><canvas id="ps-cv"></canvas></div>' +
-    '<header class="ps-nav"><button class="ps-brand" data-go="home">' + mark + '<b>' + esc(title) + '</b></button><nav>' + '<button class="ps-l on" data-go="home">' + esc(W.home || 'Home') + '</button>' + nav + '</nav><span class="ps-st" id="ps-st" title="Proxy server"><i></i><em></em></span></header>' +
+    '<header class="ps-nav"><button class="ps-brand" data-go="home">' + mark + '<b>' + esc(title) + '</b></button>' +
+      '<form class="ps-mini" id="ps-mini" autocomplete="off"><button type="button" class="ps-rl" id="ps-rl" title="Reload"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button><input id="ps-mq" type="text" placeholder="' + esc(W.search || 'Search or enter a URL') + '" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"></form><nav>' + '<button class="ps-l on" data-go="home">' + esc(W.home || 'Home') + '</button>' + nav + '</nav><span class="ps-st" id="ps-st" title="Proxy server"><i></i><em></em></span></header>' +
     '<main class="ps-home" id="ps-home"><div class="ps-hero">' +
       (L.layout === 'terminal' ? '<div class="ps-term">' + esc(name.toLowerCase()) + '@proxy:~$ <span>' + esc(W.tag || 'connect') + '</span></div>' : '<h1>' + esc(title) + '</h1><p class="ps-tag">' + esc(W.tag || 'Browse freely.') + '</p>') +
       '<form class="ps-form" id="ps-form" autocomplete="off"><span class="ps-ico">' + (L.layout === 'terminal' ? '&gt;' : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>') + '</span>' +
@@ -40,7 +41,7 @@
   // app views: one full page each, kept alive while you go back and forth
   var views = {}, current = 'home';
   function show(id) {
-    current = id; body.classList.toggle('in-app', id !== 'home');
+    current = id; body.classList.toggle('in-app', id !== 'home'); body.classList.toggle('in-browser', id === 'browser');
     document.querySelectorAll('.ps-l').forEach(function (b) { b.classList.toggle('on', b.dataset.go === id || (id === 'home' && b.dataset.go === 'home')); });
     Object.keys(views).forEach(function (k) { views[k].hidden = k !== id; });
     if (id === 'home') setTimeout(function () { try { $('ps-q').focus({ preventScroll: true }); } catch (e) {} }, 30);
@@ -66,9 +67,15 @@
   function openLocal(id, title, src) { byId[id] = { id: id, title: title, src: src }; var f = frameFor(id, src, true); show(id); return { id: id, frame: f }; }
   document.addEventListener('click', function (e) {
     var g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); open(g.dataset.go); return; }
-    var q = e.target.closest('[data-url]'); if (q) { e.preventDefault(); open('browser', { url: q.dataset.url }); }
+    var q = e.target.closest('[data-url]'); if (q) { e.preventDefault(); go(q.dataset.url); }
   });
-  $('ps-form').addEventListener('submit', function (e) { e.preventDefault(); var v = $('ps-q').value.trim(); if (!v) return; open('browser', { url: v }); $('ps-q').value = ''; });
+  // a search opens the site full page; the clone's own search bar sits on top for the next one
+  var lastSrc = '';
+  function go(v) { v = String(v || '').trim(); if (!v) return; $('ps-mq').value = v; var w = open('browser', { url: v }); if (w && w.frame) lastSrc = w.frame.getAttribute('src') || ''; }
+  $('ps-form').addEventListener('submit', function (e) { e.preventDefault(); go($('ps-q').value); $('ps-q').value = ''; });
+  $('ps-mini').addEventListener('submit', function (e) { e.preventDefault(); go($('ps-mq').value); $('ps-mq').blur(); });
+  $('ps-mq').addEventListener('focus', function () { this.select(); });
+  $('ps-rl').onclick = function () { var f = views.browser; if (!f) return; var u = $('ps-mq').value.trim(); if (u) go(u); };
 
   // proxy status
   function paint() {
@@ -111,7 +118,7 @@
   window.HerbDesktop = {
     open: open, openLocal: openLocal, close: function (id) { if (views[id]) { views[id].remove(); delete views[id]; } if (current === id) show('home'); },
     apps: APPS, cloak: cloak, ui: 'standard', layout: function () {}, replayTutorial: function () { return false; },
-    recheck: function () { return HerbWisp.check(); }, openUrl: function (u) { open('browser', { url: u }); },
+    recheck: function () { return HerbWisp.check(); }, openUrl: function (u) { go(u); },
     apply: function () { try { HerbSettings.apply(); HerbSettings.disguise(); } catch (e) {} },
     zoom: function () {}, zoomOf: function () { return 1; }, focusedApp: function () { return current; },
   };
