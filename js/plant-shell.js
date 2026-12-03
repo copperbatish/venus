@@ -14,6 +14,9 @@
   var LINKS = [['Google', 'google.com', '#4285f4'], ['YouTube', 'youtube.com', '#ff0033'], ['Discord', 'discord.com', '#5865f2'], ['TikTok', 'tiktok.com', '#111111'],
     ['Reddit', 'reddit.com', '#ff4500'], ['Spotify', 'open.spotify.com', '#1db954'], ['Wikipedia', 'wikipedia.org', '#666666'], ['Twitch', 'twitch.tv', '#9146ff']];
   var root = document.documentElement, body = document.body;
+  // the launcher file may still hold an older page (jsDelivr keeps old copies for hours): this code makes its own page either way
+  if (!$('ps')) { var old = $('desktop'); if (old) old.remove(); var host = document.createElement('div'); host.id = 'ps'; body.insertBefore(host, body.firstChild); }
+  body.className = body.className.replace(/\b(ui|th)-[\w-]+/g, '').trim();
   ['layout', 'bg', 'font', 'shape', 'tone'].forEach(function (k) { if (L[k]) body.classList.add(k + '-' + L[k]); });
   root.style.setProperty('--acc', C.accent || '#34d399');
   if (L.bg1) root.style.setProperty('--bg1', L.bg1); if (L.bg2) root.style.setProperty('--bg2', L.bg2);
